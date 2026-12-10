@@ -1,32 +1,25 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router';
-import { Home, Info } from 'lucide-react';
+import Header from './components/Header'
+import Hero from './sections/Hero'
+import { NAV_LINKS } from './data/nav'
 
-function HomePage() {
-  return (
-    <div className="p-6">
-      <h1 className="flex items-center gap-2 text-2xl font-bold text-blue-600">
-        <Home className="w-6 h-6" /> Home Page
-      </h1>
-    </div>
-  );
-}
+const PLACEHOLDERS = NAV_LINKS.filter((link) => link.id !== 'home')
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <nav className="flex gap-4 p-4 border-b">
-        <Link to="/" className="flex items-center gap-1 hover:text-blue-600">
-          <Home className="w-4 h-4" /> Home
-        </Link>
-        <Link to="/about" className="flex items-center gap-1 hover:text-blue-600">
-          <Info className="w-4 h-4" /> About
-        </Link>
-      </nav>
-
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<div className="p-6">About Page</div>} />
-      </Routes>
-    </BrowserRouter>
-  );
+    <>
+      <Header />
+      <main>
+        <Hero />
+        {PLACEHOLDERS.map((link) => (
+          <section
+            key={link.id}
+            id={link.id}
+            className="flex min-h-screen scroll-mt-16 items-center justify-center border-t border-line"
+          >
+            <h2 className="font-display text-5xl font-bold">{link.label}</h2>
+          </section>
+        ))}
+      </main>
+    </>
+  )
 }

@@ -117,3 +117,37 @@
   .liquid-fill { transition: none; }
   .liquid-wave, .liquid-ripple { animation: none; }
 }
+/* ---------- Hero text reveal, fade-in and caret ---------- */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.15em;  /* keeps letters like g and y from being clipped */
+  margin-bottom: -0.15em;
+}
+.reveal-line > span {
+  display: block;
+  transform: translateY(110%);
+  animation: reveal-up 800ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.fade-in {
+  animation: fade-in 700ms ease-out 450ms both;
+}
+.caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes reveal-up {
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line > span { transform: none; animation: none; }
+  .fade-in, .caret { animation: none; }
+}
