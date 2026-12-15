@@ -1,0 +1,612 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#06070B;color:#EEF0F6}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SHADOWMONARCH Build Plan (Updated)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #06070B;
+  --surface: #0B0D14;
+  --line: rgba(255, 255, 255, .10);
+  --fg: #EEF0F6;
+  --muted: #9AA0B4;
+  --red: #8B5CF6;
+  --red-soft: rgba(139, 92, 246, .16);
+  --azure: #38BDF8;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 15px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 920px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+a { color: var(--red); }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+/* Header */
+header.top { padding-block: 56px 32px; border-bottom: 1px solid var(--line); }
+.prompt { font-family: var(--font-mono); color: var(--muted); font-size: 13px; letter-spacing: .02em; }
+.prompt b { color: var(--red); font-weight: 600; }
+header.top h1 { font-size: clamp(34px, 7vw, 60px); font-weight: 800; letter-spacing: -.02em; margin-top: 10px; }
+header.top h1 span { color: var(--red); }
+header.top p { color: var(--muted); max-width: 62ch; margin: 14px 0 0; }
+.jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.jump a { font-family: var(--font-mono); font-size: 13px; color: var(--fg); text-decoration: none; border: 1px solid var(--line); padding: 7px 12px; border-radius: 4px; }
+.jump a:hover { border-color: var(--red); }
+
+section { padding-top: 48px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
+section > h2 { font-size: clamp(24px, 4vw, 32px); margin-top: 6px; }
+section > .lead { color: var(--muted); max-width: 64ch; margin: 10px 0 0; }
+
+/* Changes list */
+.changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 20px; }
+.changes div { border-left: 2px solid var(--red); padding: 4px 0 4px 14px; min-width: 0; }
+.changes strong { display: block; font-family: var(--font-display); font-size: 15px; }
+.changes span { color: var(--muted); font-size: 14px; }
+
+/* Progress */
+.progress { display: flex; align-items: center; gap: 14px; margin-top: 22px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--red); transition: width .4s ease; }
+
+/* Timeline */
+.timeline { list-style: none; margin: 24px 0 0; padding: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.phase { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 16px; padding-bottom: 22px; }
+.num { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; font-weight: 600; z-index: 1; }
+.phase.current .num { border-color: var(--red); color: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+.phase.done .num { background: var(--red); border-color: var(--red); color: #fff; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; min-width: 0; }
+.phase.current .card { border-color: rgba(139,92,246,.55); }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.card h3 { font-size: 18px; font-weight: 600; }
+.when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; color: var(--red); border: 1px solid var(--red); padding: 1px 6px; border-radius: 3px; margin-left: 8px; vertical-align: 2px; }
+.tag.done-tag { color: var(--azure); border-color: var(--azure); }
+.goal { color: var(--muted); margin: 6px 0 12px; font-size: 14px; }
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tasks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14px; }
+.tasks input { accent-color: var(--red); margin-top: 4px; flex: none; }
+.tasks input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--red); }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 13px; }
+.meta b { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 400; }
+.anim-chip { display: inline-block; font-family: var(--font-mono); font-size: 11px; background: var(--red-soft); color: #C4B5FD; padding: 1px 7px; border-radius: 3px; margin: 2px 4px 0 0; }
+
+/* Animation lab */
+.lab { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; margin-top: 24px; }
+.demo { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.stage { height: 190px; display: grid; place-items: center; position: relative; overflow: hidden; background:
+  radial-gradient(circle at 1px 1px, #1a1c2a 1px, transparent 0) 0 0 / 18px 18px, #090a10; border-bottom: 1px solid var(--line); }
+.demo-body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+.demo-body .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.demo h3 { font-size: 16px; font-weight: 600; }
+.demo p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.how { font-family: var(--font-mono); font-size: 12px; color: #c9c9cf; background: #0d0d0f; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; overflow-x: auto; white-space: pre; }
+.replay { font-family: var(--font-mono); font-size: 12px; background: transparent; color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; flex: none; }
+.replay:hover { border-color: var(--red); color: var(--red); }
+
+/* 1. Line reveal */
+.reveal { font-family: var(--font-display); text-align: center; }
+.reveal .ln { display: block; overflow: hidden; }
+.reveal .ln > span { display: inline-block; transform: translateY(0); }
+.reveal.play .ln > span { animation: slideUp .8s cubic-bezier(.2,.8,.2,1) both; }
+.reveal.play .ln:nth-child(2) > span { animation-delay: .12s; }
+.reveal.play .ln:nth-child(3) > span { animation-delay: .24s; }
+.reveal .big { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.reveal .role { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.reveal .tagl { font-family: var(--font-mono); font-size: 12px; color: var(--red); margin-top: 6px; }
+@keyframes slideUp { from { transform: translateY(110%); } to { transform: translateY(0); } }
+
+/* 2. Typing */
+.typer { font-family: var(--font-mono); font-size: 17px; }
+.typer .gt { color: var(--red); margin-right: 8px; }
+.cursor { display: inline-block; width: .6em; height: 1.1em; background: var(--red); vertical-align: -3px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 3. Smart navbar */
+.mini { position: absolute; inset: 0; overflow-y: auto; }
+.mini-nav { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(6,7,11,.9); border-bottom: 1px solid var(--line); transition: transform .3s ease; z-index: 2; }
+.mini-nav.hide { transform: translateY(-100%); }
+.mini-nav .logo { font-family: var(--font-display); font-weight: 800; font-size: 13px; }
+.mini-nav .logo span { color: var(--red); }
+.links { position: relative; display: flex; gap: 14px; }
+.links button { background: none; border: 0; color: var(--muted); font: 12px var(--font-mono); padding: 4px 0; cursor: pointer; }
+.links button.on { color: var(--fg); }
+.uline { position: absolute; bottom: -2px; height: 2px; background: var(--red); transition: left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1); }
+.filler { padding: 14px; display: grid; gap: 10px; }
+.filler div { height: 46px; border-radius: 4px; background: #0f111a; border: 1px solid var(--line); }
+.hint { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-align: center; padding-top: 4px; }
+
+/* 4. Fade-up on scroll */
+.scrollbox { position: absolute; inset: 0; overflow-y: auto; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.fu { padding: 12px 14px; border-radius: 4px; background: #0f111a; border: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--muted); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+.fu b { color: var(--fg); font-weight: 600; }
+.fu.pending { opacity: 0; transform: translateY(24px); }
+
+/* 5. Liquid button */
+.btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.liquid { --c: #7C3AED; --c2: #8B5CF6; --rgb: 139,92,246; --mx: 50%; --my: 50%; position: relative; overflow: hidden; isolation: isolate; font: 600 14px var(--font-body); color: var(--fg); background: rgba(var(--rgb), .1); border: 1px solid rgba(var(--rgb), .7); padding: 12px 26px; border-radius: 999px; cursor: pointer; }
+.liquid.sys { --c: #0284C7; --c2: #38BDF8; --rgb: 56,189,248; }
+.liquid .lab { position: relative; z-index: 2; }
+.liquid .fl { position: absolute; inset: 0; z-index: 0; background: var(--c); transform: translateY(108%); transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.liquid:hover .fl, .liquid:focus-visible .fl { transform: translateY(-6%); }
+.liquid .fl::before, .liquid .fl::after { content: ""; position: absolute; left: 0; top: -9px; width: 200%; height: 10px; background: var(--c); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q25 0 50 5T100 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 50% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q25 0 50 5T100 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 50% 100%; animation: wave 3s linear infinite paused; }
+.liquid .fl::after { background: var(--c2); opacity: .55; top: -12px; animation: wave2 5s linear infinite paused; }
+.liquid:hover .fl::before, .liquid:hover .fl::after, .liquid:focus-visible .fl::before, .liquid:focus-visible .fl::after { animation-play-state: running; }
+.liquid::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: radial-gradient(circle 70px at var(--mx) var(--my), rgba(255,255,255,.28), transparent); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.liquid:hover::after { opacity: 1; }
+.rip { position: absolute; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.35); transform: translate(-50%, -50%) scale(0); animation: rip .52s ease-out forwards; pointer-events: none; }
+@keyframes wave { to { transform: translateX(-50%); } }
+@keyframes wave2 { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes rip { to { transform: translate(-50%, -50%) scale(18); opacity: 0; } }
+
+/* 6. Tilt card */
+.tilt-wrap { perspective: 700px; }
+.tilt { width: 230px; max-width: 100%; padding: 16px; border-radius: 8px; background: #0B0D14; border: 1px solid var(--line); transition: transform .15s ease-out, border-color .3s, box-shadow .3s; transform-style: preserve-3d; }
+.tilt:hover { border-color: var(--red); box-shadow: 0 0 0 1px var(--red), 0 12px 40px -10px rgba(139,92,246,.5); }
+.tilt h4 { margin: 0; font-family: var(--font-display); font-size: 16px; transform: translateZ(24px); }
+.tilt p { margin: 6px 0 10px; font-size: 12.5px; color: var(--muted); transform: translateZ(14px); }
+.tilt .stack { display: flex; gap: 6px; flex-wrap: wrap; transform: translateZ(18px); }
+.tilt .stack span { font: 11px var(--font-mono); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; }
+
+/* 7. Glitch */
+.glitch { position: relative; font-family: var(--font-display); font-weight: 800; font-size: 52px; letter-spacing: -.02em; cursor: default; }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; opacity: 0; }
+.glitch::before { color: var(--red); }
+.glitch::after { color: #38BDF8; }
+.glitch:hover::before, .glitch.play::before { opacity: .85; animation: g1 .45s steps(2) 1; }
+.glitch:hover::after, .glitch.play::after { opacity: .7; animation: g2 .45s steps(2) 1; }
+.glitch:hover::before, .glitch:hover::after { animation-iteration-count: 2; }
+@keyframes g1 { 0% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); } 50% { clip-path: inset(55% 0 15% 0); transform: translate(4px, 0); } 100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; } }
+@keyframes g2 { 0% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); } 50% { clip-path: inset(20% 0 50% 0); transform: translate(-4px, 0); } 100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; } }
+
+/* 8. Gate transition */
+.gatebox { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.gatepage { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.veil { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; background: linear-gradient(135deg, rgba(124,58,237,.9), rgba(2,132,199,.9)); }
+.veil::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #E0F2FE; transform: scaleX(0); }
+.veil.play { animation: gate .48s ease-in-out; }
+.veil.play::after { animation: horizon .48s ease-in-out forwards; }
+@keyframes gate { 0% { opacity: 0; } 44% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes horizon { 0% { transform: scaleX(0); } 44% { transform: scaleX(1); } 100% { transform: scaleX(1); } }
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 20px; }
+.rules div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; font-size: 14px; color: var(--muted); }
+.rules strong { color: var(--fg); display: block; font-family: var(--font-display); margin-bottom: 4px; }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 20px; }
+.swatches div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; min-width: 0; }
+.swatches i { display: block; height: 36px; border-radius: 4px; border: 1px solid var(--line); margin-bottom: 8px; }
+.swatches b { display: block; font-family: var(--font-mono); font-weight: 600; }
+.swatches span { font-family: var(--font-mono); color: var(--muted); }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .cursor { animation: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="prompt">C:\Users\Charan&gt; <b>run</b> build-plan.exe</div>
+    <h1>SHADOW<span>MONARCH</span> Build Plan</h1>
+    <p>A 14-week path from an empty Vite project to a deployed full-stack portfolio. Phases 1 &amp; 2 (3D Shadow Monarch System UI, core sections, Full Stack Java positioning, and live GitHub sync) are complete — next up is Phase 3.</p>
+    <nav class="jump" aria-label="Sections">
+      <a href="#changes">What changed</a>
+      <a href="#design">Design system</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#lab">Animation lab</a>
+      <a href="#rules">Motion rules</a>
+    </nav>
+  </header>
+
+  <section id="changes">
+    <div class="eyebrow">Plan adjustments</div>
+    <h2>What changed &amp; current status</h2>
+    <div class="changes">
+      <div><strong>Phases 1 &amp; 2 Complete</strong><span>Renamed brand to <code>SHADOWMONARCH</code>, focused non-project copy on Full Stack Java work, and built the smart hiding header, 3D System windows, HUD corners, hover glitch, 3D horizon grid, and all 6 sections.</span></div>
+      <div><strong>GitHub Sync Added Early</strong><span>Client-side GitHub repo fetching with 30-min cache and <code>projects.json</code> fallback is already live in Phase 2.</span></div>
+      <div><strong>Next: Phase 3 Case Studies</strong><span>Project detail routes (<code>/projects/:slug</code>), Recruiter Mode, Gate transition, CV modal, and SEO/OG tags.</span></div>
+      <div><strong>Personal Assets Pending</strong><span>Drop <code>portrait.jpg</code> and <code>Charan-CV.pdf</code> into <code>frontend/public/</code> and fill in real B.Tech years in <code>about.js</code> &amp; <code>timeline.js</code>.</span></div>
+    </div>
+  </section>
+
+  <section id="design">
+    <div class="eyebrow">Design system</div>
+    <h2>Shadow Monarch (3D System UI)</h2>
+    <p class="lead">A deep obsidian canvas lit by violet and azure, with translucent 3D glass System windows, HUD corner reticles, perspective depth layers, and a 3D horizon grid.</p>
+    <div class="swatches">
+      <div><i style="background:#06070B"></i><b>--canvas</b><span>#06070B</span></div>
+      <div><i style="background:#0B0D14"></i><b>--surface</b><span>#0B0D14</span></div>
+      <div><i style="background:rgba(255,255,255,.10)"></i><b>--border</b><span>white / 10%</span></div>
+      <div><i style="background:#EEF0F6"></i><b>--text</b><span>#EEF0F6</span></div>
+      <div><i style="background:#9AA0B4"></i><b>--text-muted</b><span>#9AA0B4</span></div>
+      <div><i style="background:#7C3AED"></i><b>--violet</b><span>#7C3AED</span></div>
+      <div><i style="background:#8B5CF6"></i><b>--violet-light</b><span>#8B5CF6</span></div>
+      <div><i style="background:#0284C7"></i><b>--azure</b><span>#0284C7</span></div>
+      <div><i style="background:#38BDF8"></i><b>--azure-light</b><span>#38BDF8</span></div>
+    </div>
+    <div class="changes">
+      <div><strong>Colour ratio</strong><span>60% canvas, 30% surfaces and text, 10% accents. Violet for brand highlights, azure for System-window actions.</span></div>
+      <div><strong>Fonts</strong><span>Bricolage Grotesque for tight-tracked headings. Plus Jakarta Sans for body and labels. JetBrains Mono with tabular-nums for CGPA, timelines and skill numbers.</span></div>
+      <div><strong>3D System Windows</strong><span>Translucent glass panels (<code>backdrop-blur</code>), HUD corner brackets, <code>preserve-3d</code> tilt with pointer light sheen, and <code>translateZ</code> depth layers.</span></div>
+      <div><strong>Signature effects</strong><span>Liquid buttons, hover glitch on hero name, smart hiding navbar, 3D horizon grid, and rising shadow embers.</span></div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="eyebrow">Roadmap</div>
+    <h2>Ten phases, one at a time</h2>
+    <p class="lead">Phases 1 and 2 are checked off. Continue with Phase 3 below; each phase ends with a "done when" test.</p>
+    <div class="progress"><div class="bar"><i id="bar"></i></div><span id="count">0 / 0 tasks</span></div>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <section id="lab">
+    <div class="eyebrow">Animation lab</div>
+    <h2>The eight animations to build first</h2>
+    <p class="lead">Demos 1–7 are now live in your portfolio. Demo 8 (Gate transition) comes in Phase 3.</p>
+
+    <div class="lab">
+      <article class="demo">
+        <div class="stage">
+          <div class="reveal play" id="reveal">
+            <span class="ln"><span class="big">CHARAN</span></span>
+            <span class="ln"><span class="role">Full Stack Java Developer</span></span>
+            <span class="ln"><span class="tagl">Engineering Ideas Into Reality</span></span>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="row"><h3>1 · Line-by-line reveal</h3><button class="replay" data-replay="reveal">Replay</button></div>
+          <p>Hero text slides up from behind an invisible mask, one line after another. Phase 1.</p>
+          <div class="how">wrapper: overflow: hidden
+inner:   translateY(110%) → 0
+stagger: animation-delay 0s, .12s, .24s</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="typer"><span class="gt">&gt;</span><span id="typed"></span><span class="cursor" aria-hidden="true"></span></div>
+        </div>
+        <div class="demo-body">
+          <div class="row"><h3>2 · Typing with block cursor</h3><button class="replay" data-replay="typer">Replay</button></div>
+          <p>Cycles through your roles, types and deletes each one. Phase 1. Custom <code>useTypewriter</code> hook.</p>
+          <div class="how">state: text, roleIndex, isDeleting
+useEffect + setTimeout per character
+cursor: CSS blink with steps(1)</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="mini" id="mini">
+            <div class="mini-nav" id="miniNav">
+              <div class="logo">SHADOW<span>MONARCH</span></div>
+              <div class="links" id="links">
+                <button class="on">Home</button><button>About</button><button>Projects</button><button>Contact</button>
+                <span class="uline" id="uline"></span>
+              </div>
+            </div>
+            <div class="filler"><p class="hint">Scroll down here, then up. Click a link.</p><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          </div>
+        </div>
+        <div class="demo-body">
+          <h3>3 · Smart navbar</h3>
+          <p>Hides when scrolling down, returns when scrolling up. A violet underline slides to the active link. Phase 1.</p>
+          <div class="how">compare scrollY with lastScrollY
+down → translateY(-100%), up → 0
+underline: scaleX on active section</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="scrollbox" id="scrollbox">
+            <p class="hint">Scroll inside this box</p>
+            <div class="fu"><b>About</b> · education, journey, stats</div>
+            <div class="fu"><b>Tech Stack</b> · Java, Spring Boot, React</div>
+            <div class="fu pending"><b>Projects</b> · EventSphere, SHADOWMONARCH</div>
+            <div class="fu pending"><b>Experience</b> · timeline, certifications</div>
+            <div class="fu pending"><b>Playground</b> · live API terminal</div>
+            <div class="fu pending"><b>GitHub</b> · repos and languages</div>
+            <div class="fu pending"><b>Contact</b> · form saved to MySQL</div>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="row"><h3>4 · Fade-up on scroll</h3><button class="replay" data-replay="fade">Replay</button></div>
+          <p>Each block rises into place as it enters the viewport. Reusable <code>&lt;Reveal&gt;</code> component. Phase 2.</p>
+          <div class="how">IntersectionObserver({ threshold: 0 })
+on enter: setShown(true), disconnect</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="btns">
+            <button class="liquid"><span class="fl"></span><span class="lab">Download CV</span></button>
+            <button class="liquid sys"><span class="fl"></span><span class="lab">View projects</span></button>
+          </div>
+        </div>
+        <div class="demo-body">
+          <h3>5 · Liquid button</h3>
+          <p>Hover, move the mouse, then click. Fluid rises with two moving wave crests, sheen follows pointer, click sends ripple. Phase 1.</p>
+          <div class="how">layer: translateY(108%) → -6% on hover
+waves: two masked SVG strips, translateX loop
+sheen: pointermove sets --mx, --my
+ripple: span on click, removed after 520ms</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="tilt-wrap">
+            <div class="tilt" id="tilt">
+              <h4>EventSphere</h4>
+              <p>Event platform built by a team of 12.</p>
+              <div class="stack"><span>Django</span><span>SQLite</span><span>JS</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-body">
+          <h3>6 · 3D Card tilt + violet glow</h3>
+          <p>Move the mouse over the card. It tilts in 3D with layered depth, specular sheen, and violet glow. Phase 2, for Hero, Project, and Skill cards.</p>
+          <div class="how">onPointerMove: x, y relative to card centre
+rotateY(x * 12deg) rotateX(-y * 12deg)
+children: translateZ(14px..26px)</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="glitch" id="glitch" data-text="CHARAN" tabindex="0">CHARAN</div>
+        </div>
+        <div class="demo-body">
+          <div class="row"><h3>7 · Glitch on hover</h3><button class="replay" data-replay="glitch">Replay</button></div>
+          <p>Two coloured copies of the name flicker out of alignment for half a second. Live on Hero name. Phase 2.</p>
+          <div class="how">::before / ::after { content: attr(data-text) }
+animate clip-path: inset() + translateX
+steps(2), runs twice per hover</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="stage">
+          <div class="gatebox">
+            <span class="hint" style="padding:0">Current page</span>
+            <div class="gatepage" id="gatePage">Overview</div>
+            <button class="liquid sys" id="gateBtn"><span class="fl"></span><span class="lab">Open gate</span></button>
+          </div>
+          <div class="veil" id="gate"></div>
+        </div>
+        <div class="demo-body">
+          <h3>8 · Gate transition</h3>
+          <p>A violet and azure veil with a horizon line covers the screen, and the page swaps underneath. Total 480 ms, swap at 210 ms. Phase 3, on route changes.</p>
+          <div class="how">veil: opacity 0 → 1 → 0 over 480ms
+setTimeout(changeRoute, 210)
+reduced motion: swap instantly, no veil</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="eyebrow">Motion rules</div>
+    <h2>Four rules for every animation</h2>
+    <div class="rules">
+      <div><strong>Only transform and opacity</strong>The GPU handles these smoothly, even on budget phones. Never animate width, top or margin.</div>
+      <div><strong>Respect reduced motion</strong>Wrap animations in <code>@media (prefers-reduced-motion: no-preference)</code>. Both the portfolio and this page enforce it.</div>
+      <div><strong>Under 800 ms</strong>Entrance animations should finish fast. Slow motion feels cinematic once and annoying the third time.</div>
+      <div><strong>Content visible without JS</strong>If an animation fails, text must still show.</div>
+    </div>
+  </section>
+
+  <footer>SHADOWMONARCH · build plan v4 · Shadow Monarch 3D · progress saved locally in this browser</footer>
+</div>
+
+<script>
+const phases = [
+  { n: 1, title: "React Foundation", when: "Week 1", doneDefault: true,
+    goal: "A running Vite app with the theme, navbar and hero, live on the internet.",
+    tasks: ["Create project: npm create vite@latest frontend -- --template react", "Install Tailwind CSS v4 (@tailwindcss/vite), React Router and lucide-react icons", "Set up folders: components, sections, hooks, services, data", "Add Shadow Monarch theme tokens, Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono, and the obsidian canvas", "Build LiquidButton: rising fluid, wave crests, pointer sheen, click ripple", "Build 3-zone sticky smart header: wordmark, four nav links, Download CV button, mobile drawer", "Build split-screen hero: name with glitch, role, typing text, two CTAs, socials, status badge on left, 3D player portrait window on right", "Make it responsive (test at 375px, 768px, 1440px)", "Push to GitHub and deploy to Vercel"],
+    done: "The live Vercel link works on your phone.", anims: ["Line reveal", "Typing", "Smart header", "Liquid button", "Glitch"] },
+  { n: 2, title: "Core Sections & 3D System UI", when: "Weeks 2–3", doneDefault: true,
+    goal: "Every visitor-facing section exists in 3D Shadow Monarch System style, using static + GitHub data.",
+    tasks: ["About: intro, education System card, objective, 4-column metrics strip and marquee divider", "Tech Stack: categories with tabs and 3D TiltCard skill cards", "Projects bento grid (lead project spans 2 columns) with category filter tabs, reading from data/projects.json + GitHub sync", "Experience & Education timeline with glowing diamond nodes", "Contact form UI with client-side validation", "Footer with socials and frosted glass backdrop", "Shadow embers + 3D perspective floor grid behind the page"],
+    done: "Every nav link scrolls to a finished 3D System section.", anims: ["Fade-up", "3D Card tilt", "Shadow embers", "3D Floor grid"] },
+  { n: 3, title: "Case Studies & Recruiter Mode", when: "Week 4", current: true,
+    goal: "Projects become proper stories, and recruiters get a fast path.",
+    tasks: ["React Router route /projects/:slug", "Case study layout: Problem → Approach → Challenges → Result", "Recruiter Mode toggle (one-page summary, no animation)", "Gate transition on route changes (480 ms veil, swap at 210 ms)", "Download CV modal: key credentials, copy summary, download .txt", "SEO title, meta description and Open Graph image"],
+    done: "Sharing your link on LinkedIn shows a proper preview card.", anims: ["Gate transition"] },
+  { n: 4, title: "Spring Boot Setup", when: "Week 5",
+    goal: "A backend that serves your first real endpoint to React.",
+    tasks: ["Generate project on start.spring.io (Web, JPA, MySQL, Validation, Lombok)", "Create controller / service / repository / dto / config packages", "GET /api/projects returning a hardcoded list", "Configure CORS for the Vite dev server", "React services/api.js with fetch and fallback to projects.json"],
+    done: "Stopping the backend still shows projects (from the fallback).", anims: [] },
+  { n: 5, title: "MySQL + JPA", when: "Weeks 6–7",
+    goal: "All content lives in the database.",
+    tasks: ["application.properties with MySQL connection (use env variables)", "Entities: Project, Skill, Experience, Certificate, Message", "JPA repositories and full CRUD services", "DTOs and @Valid request validation", "Global exception handler with clean JSON errors", "POST /api/contact saving messages"],
+    done: "A contact form submission appears as a row in MySQL.", anims: [] },
+  { n: 6, title: "Admin & Security", when: "Weeks 8–9",
+    goal: "A private dashboard only you can use.",
+    tasks: ["Spring Security config and BCrypt password hashing", "POST /api/auth/login issuing a JWT", "JWT filter and ROLE_ADMIN on /api/admin/**", "React admin login, token storage and protected routes", "Admin pages: projects, skills, experience, messages"],
+    done: "Calling an admin endpoint without a token returns 401.", anims: [] },
+  { n: 7, title: "Integrations", when: "Week 10",
+    goal: "Your backend talks to the outside world.",
+    tasks: ["GitHub stats via backend proxy with a token and cache (upgrading current client-side fetch)", "Email notification on new message (JavaMailSender)", "Certificate and image uploads to Cloudinary", "Simple visitor analytics (page views per day)", "Optional, last: AI chatbot"],
+    done: "A new contact message lands in your inbox.", anims: [] },
+  { n: 8, title: "Playground & Advanced UI", when: "Week 11",
+    goal: "The cinematic layer, now that everything underneath works.",
+    tasks: ["Terminal that runs real GET requests to your API", "GSAP ScrollTrigger for pinned project showcase", "Three.js shadow-particle scene in the hero (lazy-loaded), plus a faint glyph layer behind the terminal", "Lenis smooth scroll and desktop-only custom cursor", "System-window boot intro with a Skip button"],
+    done: "Lighthouse performance stays above 85 on mobile.", anims: ["GSAP", "Three.js", "Intro"] },
+  { n: 9, title: "Testing", when: "Week 12",
+    goal: "Proof that it works, and interview talking points.",
+    tasks: ["JUnit + Mockito tests for services", "Controller tests with MockMvc", "Postman collection for every endpoint", "A few React tests with Vitest + Testing Library"],
+    done: "mvn test passes and you can explain each test.", anims: [] },
+  { n: 10, title: "Deploy & Polish", when: "Weeks 13–14",
+    goal: "Production setup and a portfolio you can demo.",
+    tasks: ["Dockerfile for backend and docker-compose with MySQL", "GitHub Actions: build and test on every push", "Host backend (Render or Railway) and a managed MySQL", "Custom domain, accessibility pass, README with architecture diagram"],
+    done: "A friend opens your domain on their phone and everything works.", anims: [] }
+];
+
+const KEY = "charan-exe-plan-v4";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+
+const tl = document.getElementById("timeline");
+let total = 0;
+phases.forEach(p => {
+  const li = document.createElement("li");
+  li.className = "phase" + (p.current ? " current" : "");
+  li.dataset.phase = p.n;
+  const tasks = p.tasks.map((t, i) => {
+    total++;
+    const id = `p${p.n}t${i}`;
+    const isChecked = id in saved ? saved[id] : Boolean(p.doneDefault);
+    return `<li><label for="${id}"><input type="checkbox" id="${id}" ${isChecked ? "checked" : ""}><span>${t}</span></label></li>`;
+  }).join("");
+  const anims = p.anims.length ? `<div><b>Animations</b>${p.anims.map(a => `<span class="anim-chip">${a}</span>`).join("")}</div>` : "";
+  const statusTag = p.current
+    ? '<span class="tag">YOU ARE HERE</span>'
+    : (p.doneDefault ? '<span class="tag done-tag">COMPLETED</span>' : '');
+  li.innerHTML = `<div class="num">${String(p.n).padStart(2, "0")}</div>
+    <div class="card">
+      <div class="card-head"><h3>${p.title}${statusTag}</h3><span class="when">${p.when}</span></div>
+      <p class="goal">${p.goal}</p>
+      <ul class="tasks">${tasks}</ul>
+      <div class="meta"><div><b>Done when</b>${p.done}</div>${anims}</div>
+    </div>`;
+  tl.appendChild(li);
+});
+
+function updateProgress() {
+  const boxes = tl.querySelectorAll("input[type=checkbox]");
+  let done = 0;
+  boxes.forEach(b => { if (b.checked) done++; });
+  document.getElementById("bar").style.width = (done / total * 100) + "%";
+  document.getElementById("count").textContent = `${done} / ${total} tasks`;
+  tl.querySelectorAll(".phase").forEach(ph => {
+    const bs = ph.querySelectorAll("input"); const all = [...bs].every(b => b.checked);
+    ph.classList.toggle("done", all);
+  });
+}
+tl.addEventListener("change", e => {
+  if (e.target.type !== "checkbox") return;
+  saved[e.target.id] = e.target.checked;
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) {}
+  updateProgress();
+});
+updateProgress();
+
+/* Demo 2: typing */
+const roles = ["Full Stack Java Developer", "Spring Boot + React", "Engineering Ideas Into Reality"];
+const typed = document.getElementById("typed");
+let typeTimer, ri = 0, ci = 0, deleting = false;
+function tick() {
+  const word = roles[ri];
+  ci += deleting ? -1 : 1;
+  typed.textContent = word.slice(0, ci);
+  let delay = deleting ? 35 : 70;
+  if (!deleting && ci === word.length) { deleting = true; delay = 1400; }
+  else if (deleting && ci === 0) { deleting = false; ri = (ri + 1) % roles.length; delay = 300; }
+  typeTimer = setTimeout(tick, delay);
+}
+function startTyping() { clearTimeout(typeTimer); ri = 0; ci = 0; deleting = false; typed.textContent = ""; tick(); }
+startTyping();
+
+/* Demo 3: smart navbar */
+const mini = document.getElementById("mini"), miniNav = document.getElementById("miniNav");
+let lastY = 0;
+mini.addEventListener("scroll", () => {
+  const y = mini.scrollTop;
+  miniNav.classList.toggle("hide", y > lastY && y > 40);
+  lastY = y;
+});
+const links = document.getElementById("links"), uline = document.getElementById("uline");
+function moveLine(btn) { uline.style.left = btn.offsetLeft + "px"; uline.style.width = btn.offsetWidth + "px"; }
+links.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  links.querySelector(".on").classList.remove("on"); b.classList.add("on"); moveLine(b);
+}));
+requestAnimationFrame(() => moveLine(links.querySelector(".on")));
+window.addEventListener("resize", () => moveLine(links.querySelector(".on")));
+if (document.fonts) document.fonts.ready.then(() => moveLine(links.querySelector(".on")));
+
+/* Demo 4: fade-up */
+const box = document.getElementById("scrollbox");
+let io;
+function setupFade() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.remove("pending"); io.unobserve(en.target); }
+  }), { root: box, threshold: 0.15 });
+  box.querySelectorAll(".fu.pending").forEach(el => io.observe(el));
+}
+setupFade();
+
+/* Demo 6: tilt */
+const tilt = document.getElementById("tilt");
+tilt.addEventListener("mousemove", e => {
+  const r = tilt.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  tilt.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+});
+tilt.addEventListener("mouseleave", () => { tilt.style.transform = ""; });
+
+/* Liquid buttons: sheen and ripple */
+document.querySelectorAll(".liquid").forEach(b => {
+  b.addEventListener("pointermove", e => {
+    const r = b.getBoundingClientRect();
+    b.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+    b.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+  });
+  b.addEventListener("click", e => {
+    const r = b.getBoundingClientRect();
+    const s = document.createElement("span");
+    s.className = "rip";
+    s.style.left = (e.detail ? e.clientX - r.left : r.width / 2) + "px";
+    s.style.top = (e.detail ? e.clientY - r.top : r.height / 2) + "px";
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 520);
+  });
+});
+
+/* Demo 8: gate transition */
+const gate = document.getElementById("gate"), gatePage = document.getElementById("gatePage");
+const gatePages = ["Overview", "Projects", "Contact"];
+let gi = 0, gateBusy = false;
+document.getElementById("gateBtn").addEventListener("click", () => {
+  if (gateBusy) return;
+  const swap = () => { gi = (gi + 1) % gatePages.length; gatePage.textContent = gatePages[gi]; };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+  gateBusy = true;
+  gate.classList.add("play");
+  setTimeout(swap, 210);
+  setTimeout(() => { gate.classList.remove("play"); gateBusy = false; }, 480);
+});
+
+/* Replay buttons */
+function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+document.querySelectorAll("[data-replay]").forEach(btn => btn.addEventListener("click", () => {
+  const k = btn.dataset.replay;
+  if (k === "reveal") restart(document.getElementById("reveal"), "play");
+  if (k === "typer") startTyping();
+  if (k === "glitch") { const g = document.getElementById("glitch"); restart(g, "play"); setTimeout(() => g.classList.remove("play"), 500); }
+  if (k === "fade") {
+    box.scrollTop = 0;
+    box.querySelectorAll(".fu").forEach((el, i) => { if (i > 1) el.classList.add("pending"); });
+    setupFade();
+  }
+}));
+</script>
+
+</body></html>

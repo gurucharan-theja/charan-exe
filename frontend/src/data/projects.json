@@ -1,0 +1,35 @@
+[
+  {
+    "slug": "eventsphere",
+    "title": "EventSphere",
+    "category": "Web apps",
+    "featured": true,
+    "badge": "Team of 12",
+    "summary": "An event platform built with a team of 12 using Python, Django, and SQLite.",
+    "stack": ["Python", "Django", "SQLite", "HTML", "CSS", "JavaScript"],
+    "repo": "https://github.com/chitimireddyvarshitha-gif/event-discovery-platform",
+    "live": null
+  },
+  {
+    "slug": "criminal-network-analysis",
+    "title": "Criminal Network Analysis",
+    "category": "Data and analysis",
+    "featured": false,
+    "badge": null,
+    "summary": "Analyses relationships in criminal networks using a graph database.",
+    "stack": ["Java", "Python", "PostgreSQL", "Neo4j"],
+    "repo": "https://github.com/gurucharan-theja/Criminal_Network",
+    "live": null
+  },
+  {
+    "slug": "charan-exe",
+    "title": "SHADOWMONARCH",
+    "category": "Full-stack",
+    "featured": false,
+    "badge": "In progress",
+    "summary": "This portfolio. React and Tailwind today, with a Spring Boot and MySQL backend coming next.",
+    "stack": ["React", "Tailwind CSS", "Spring Boot", "MySQL"],
+    "repo": "https://github.com/gurucharan-theja/charan-exe",
+    "live": null
+  }
+]

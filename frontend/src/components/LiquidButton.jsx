@@ -20,6 +20,7 @@ export default function LiquidButton({
   href,
   onClick,
   className = '',
+  active=false,
   children,
   ...rest
 }) {
@@ -52,7 +53,7 @@ export default function LiquidButton({
       onClick={handleClick}
       onPointerMove={handlePointerMove}
       style={vars}
-      className={`liquid relative isolate inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border px-7 py-3 text-sm font-semibold text-ink ${look} ${className}`}
+      className={`liquid ${active ? 'is-active' : ''} relative isolate inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border px-7 py-3 text-sm font-semibold text-ink ${look} ${className}`}
       {...rest}
     >
       <span aria-hidden="true" className="liquid-fill absolute inset-0 -z-10">

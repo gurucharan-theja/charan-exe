@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import LiquidButton from './LiquidButton'
 import useActiveSection from '../hooks/useActiveSection'
@@ -11,11 +11,25 @@ const CV_PATH = '/Charan-CV.pdf'
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const lastY = useRef(0)
   const active = useActiveSection(SECTION_IDS)
 
-  // glass background once the page has scrolled
+  // glass background once scrolled + smart hide on scroll down / reveal on scroll up
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 12)
+      if (y <= 80) {
+        setHidden(false)
+      } else if (y > lastY.current + 4) {
+        setHidden(true)
+      } else if (y < lastY.current - 4) {
+        setHidden(false)
+      }
+      lastY.current = y
+    }
+
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -43,16 +57,18 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
+      className={`sticky top-0 z-50 border-b motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-300 focus-within:translate-y-0 ${
+        hidden && !open ? '-translate-y-full' : 'translate-y-0'
+      } ${
         scrolled || open
-          ? 'border-line bg-canvas/80 backdrop-blur-xl'
+          ? 'border-line bg-canvas/85 backdrop-blur-xl'
           : 'border-transparent bg-transparent'
       }`}
     >
-      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center px-5 md:grid-cols-[1fr_auto_1fr]">
+      <div className="container-page grid h-16 grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]">
         {/* zone 1: wordmark */}
         <a href="#home" className="font-display text-lg font-extrabold tracking-tight">
-          CHARAN<span className="text-sovereign-light">.exe</span>
+          SHADOW<span className="text-sovereign-light">MONARCH</span>
         </a>
 
         {/* zone 2: links (desktop) */}
@@ -105,7 +121,7 @@ export default function Header() {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="border-t border-line bg-canvas/95 px-5 pb-6 pt-3 md:hidden"
+          className="border-t border-line bg-canvas/95 px-5 pb-6 pt-3 backdrop-blur-xl md:hidden"
         >
           <ul className="flex flex-col">
             {NAV_LINKS.map((link) => (

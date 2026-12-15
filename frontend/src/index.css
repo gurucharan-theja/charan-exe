@@ -117,12 +117,14 @@
   .liquid-fill { transition: none; }
   .liquid-wave, .liquid-ripple { animation: none; }
 }
-/* ---------- Hero text reveal, fade-in and caret ---------- */
+/* ---------- Hero text reveal, fade-in, glitch and caret ---------- */
 .reveal-line {
   display: block;
   overflow: hidden;
   padding-bottom: 0.15em;  /* keeps letters like g and y from being clipped */
   margin-bottom: -0.15em;
+  padding-inline: 6px;
+  margin-inline: -6px;
 }
 .reveal-line > span {
   display: block;
@@ -137,6 +139,35 @@
   animation: caret-blink 1s steps(1) infinite;
 }
 
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.glitch::before {
+  color: var(--color-sovereign-light);
+}
+.glitch::after {
+  color: var(--color-system-light);
+}
+.glitch:hover::before,
+.glitch:focus-visible::before {
+  opacity: 0.85;
+  animation: glitch-1 450ms steps(2) 2;
+}
+.glitch:hover::after,
+.glitch:focus-visible::after {
+  opacity: 0.7;
+  animation: glitch-2 450ms steps(2) 2;
+}
+
 @keyframes reveal-up {
   to { transform: translateY(0); }
 }
@@ -146,8 +177,173 @@
 @keyframes caret-blink {
   50% { opacity: 0; }
 }
+@keyframes glitch-1 {
+  0% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 0); }
+  50% { clip-path: inset(55% 0 15% 0); transform: translate(4px, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; }
+}
+@keyframes glitch-2 {
+  0% { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+  50% { clip-path: inset(20% 0 50% 0); transform: translate(-4px, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-line > span { transform: none; animation: none; }
   .fade-in, .caret { animation: none; }
+  .glitch:hover::before,
+  .glitch:focus-visible::before,
+  .glitch:hover::after,
+  .glitch:focus-visible::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+/* ---------- Shared page container ---------- */
+@utility container-page {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+/* ---------- Marquee ---------- */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 35s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+/* ---------- Active liquid tab, panel fade, project cover ---------- */
+.liquid.is-active .liquid-fill {
+  transform: translateY(-6%);
+}
+.liquid.is-active .liquid-wave {
+  animation-play-state: running;
+}
+
+.panel-in {
+  animation: fade-in 350ms ease-out both;
+}
+
+.cover-glow {
+  background:
+    radial-gradient(circle at 25% 20%, rgb(139 92 246 / 0.35), transparent 60%),
+    radial-gradient(circle at 80% 85%, rgb(56 189 248 / 0.25), transparent 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-in { animation: none; }
+}
+/* ---------- Shadow embers ---------- */
+.ember {
+  position: absolute;
+  bottom: -12px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 9999px;
+  background: var(--c);
+  box-shadow: 0 0 12px var(--c);
+  opacity: 0;
+  animation: ember-rise var(--t) linear var(--d) infinite;
+}
+@keyframes ember-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: 0.8; }
+  100% { transform: translate3d(var(--drift), -110vh, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ember { display: none; }
+}
+
+/* ---------- Solo Leveling System windows, 3D depth & HUD accents ---------- */
+.system-window {
+  background: rgb(11 13 20 / 0.74);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgb(56 189 248 / 0.18),
+    inset 0 -1px 0 rgb(139 92 246 / 0.1),
+    0 24px 52px -20px rgb(0 0 0 / 0.92),
+    0 4px 16px -6px rgb(124 58 237 / 0.12);
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.layer-1 {
+  transform: translateZ(14px);
+}
+.layer-2 {
+  transform: translateZ(26px);
+}
+.layer-3 {
+  transform: translateZ(38px);
+}
+
+.card-3d-lift {
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 240ms ease, box-shadow 240ms ease;
+}
+.card-3d-lift:hover {
+  transform: translateY(-4px);
+  border-color: rgb(139 92 246 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(56 189 248 / 0.25),
+    0 28px 56px -20px rgb(0 0 0 / 0.95),
+    0 0 28px -10px rgb(139 92 246 / 0.35);
+}
+
+.floor-grid-3d {
+  transform: perspective(650px) rotateX(68deg);
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-1, .layer-2, .layer-3 { transform: none; }
+  .card-3d-lift:hover { transform: none; }
+}
+
+.hud-corners {
+  position: relative;
+}
+.hud-corners::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--color-system-light), var(--color-system-light)) 0 0 / 12px 1.5px no-repeat,
+    linear-gradient(var(--color-system-light), var(--color-system-light)) 0 0 / 1.5px 12px no-repeat,
+    linear-gradient(var(--color-system-light), var(--color-system-light)) 100% 0 / 12px 1.5px no-repeat,
+    linear-gradient(var(--color-system-light), var(--color-system-light)) 100% 0 / 1.5px 12px no-repeat,
+    linear-gradient(var(--color-sovereign-light), var(--color-sovereign-light)) 0 100% / 12px 1.5px no-repeat,
+    linear-gradient(var(--color-sovereign-light), var(--color-sovereign-light)) 0 100% / 1.5px 12px no-repeat,
+    linear-gradient(var(--color-sovereign-light), var(--color-sovereign-light)) 100% 100% / 12px 1.5px no-repeat,
+    linear-gradient(var(--color-sovereign-light), var(--color-sovereign-light)) 100% 100% / 1.5px 12px no-repeat;
+  opacity: 0.75;
+}
+
+.system-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.035) 0,
+    rgb(255 255 255 / 0.035) 1px,
+    transparent 1px,
+    transparent 4px
+  );
 }

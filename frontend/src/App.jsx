@@ -1,25 +1,27 @@
 import Header from './components/Header'
+import ShadowEmbers from './components/ShadowEmbers'
+import Footer from './components/Footer'
 import Hero from './sections/Hero'
-import { NAV_LINKS } from './data/nav'
-
-const PLACEHOLDERS = NAV_LINKS.filter((link) => link.id !== 'home')
+import About from './sections/About'
+import TechStack from './sections/TechStack'
+import Projects from './sections/Projects'
+import Experience from './sections/Experience'
+import Contact from './sections/Contact'
 
 export default function App() {
   return (
     <>
+      <ShadowEmbers />
       <Header />
-      <main>
+      <main className="relative z-10">
         <Hero />
-        {PLACEHOLDERS.map((link) => (
-          <section
-            key={link.id}
-            id={link.id}
-            className="flex min-h-screen scroll-mt-16 items-center justify-center border-t border-line"
-          >
-            <h2 className="font-display text-5xl font-bold">{link.label}</h2>
-          </section>
-        ))}
+        <About />
+        <TechStack />
+        <Projects />
+        <Experience />
+        <Contact />
       </main>
+      <Footer />
     </>
   )
 }
