@@ -8,7 +8,11 @@
     "summary": "An event platform built with a team of 12 using Python, Django, and SQLite.",
     "stack": ["Python", "Django", "SQLite", "HTML", "CSS", "JavaScript"],
     "repo": "https://github.com/chitimireddyvarshitha-gif/event-discovery-platform",
-    "live": null
+    "live": null,
+    "problem": "",
+"approach": "",
+"challenges": "",
+"result": ""
   },
   {
     "slug": "criminal-network-analysis",
@@ -19,7 +23,11 @@
     "summary": "Analyses relationships in criminal networks using a graph database.",
     "stack": ["Java", "Python", "PostgreSQL", "Neo4j"],
     "repo": "https://github.com/gurucharan-theja/Criminal_Network",
-    "live": null
+    "live": null,
+    "problem": "",
+"approach": "",
+"challenges": "",
+"result": ""
   },
   {
     "slug": "charan-exe",
@@ -30,6 +38,10 @@
     "summary": "This portfolio. React and Tailwind today, with a Spring Boot and MySQL backend coming next.",
     "stack": ["React", "Tailwind CSS", "Spring Boot", "MySQL"],
     "repo": "https://github.com/gurucharan-theja/charan-exe",
-    "live": null
+    "live": null,
+    "problem": "",
+"approach": "",
+"challenges": "",
+"result": ""
   }
 ]

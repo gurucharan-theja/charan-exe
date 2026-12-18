@@ -2,6 +2,7 @@ import { Mail } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from './SocialIcons'
 import { NAV_LINKS } from '../data/nav'
 import { PROFILE } from '../data/profile'
+import { Link } from 'react-router'
 
 const iconLink =
   'rounded-lg p-2 text-muted transition-colors hover:bg-white/5 hover:text-ink'
@@ -21,9 +22,9 @@ export default function Footer() {
 
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
           {NAV_LINKS.map((link) => (
-            <a key={link.id} href={`#${link.id}`} className="transition-colors hover:text-ink">
+            <Link key={link.id} to={`/#${link.id}`} className="transition-colors hover:text-ink">
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 

@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import { GithubIcon } from './SocialIcons'
 import TiltCard from './TiltCard'
+import { Link } from 'react-router'
 
 const iconLink =
   'rounded-lg p-2 text-muted transition-colors hover:bg-white/5 hover:text-ink'
@@ -89,7 +90,13 @@ export default function ProjectCard({ project, featured = false }) {
         ))}
       </ul>
 
-      <div className="layer-1 mt-auto flex gap-1 pt-6">
+      <div className="layer-1 mt-auto flex items-center gap-1 pt-6">
+        <Link
+  to={`/projects/${project.slug}`}
+  className="mr-auto py-2 text-sm font-semibold text-system-light hover:underline"
+>
+  Read case study →
+</Link>
         {project.repo && (
           <a
             href={project.repo}

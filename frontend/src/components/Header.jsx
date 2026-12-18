@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react'
 import LiquidButton from './LiquidButton'
 import useActiveSection from '../hooks/useActiveSection'
 import { NAV_LINKS } from '../data/nav'
-
+import { Link, useLocation } from 'react-router'
 // defined outside the component so the array is created only once
 const SECTION_IDS = NAV_LINKS.map((link) => link.id)
 const CV_PATH = '/Charan-CV.pdf'
@@ -13,7 +13,9 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
-  const active = useActiveSection(SECTION_IDS)
+  const { pathname } = useLocation()
+const section = useActiveSection(SECTION_IDS, pathname)
+const active = pathname === '/' ? section : null
 
   // glass background once scrolled + smart hide on scroll down / reveal on scroll up
   useEffect(() => {
@@ -67,18 +69,18 @@ export default function Header() {
     >
       <div className="container-page grid h-16 grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]">
         {/* zone 1: wordmark */}
-        <a href="#home" className="font-display text-lg font-extrabold tracking-tight">
+        <Link to="/#home" className="font-display text-lg font-extrabold tracking-tight">
           SHADOW<span className="text-sovereign-light">MONARCH</span>
-        </a>
+        </Link>
 
         {/* zone 2: links (desktop) */}
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => {
             const isActive = active === link.id
             return (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
+              <Link
+                key={link.id} to
+                  ={`/#${link.id}`}
                 aria-current={isActive ? 'location' : undefined}
                 className={`relative py-1 text-sm font-medium transition-colors ${
                   isActive ? 'text-ink' : 'text-muted hover:text-ink'
@@ -91,7 +93,7 @@ export default function Header() {
                     isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
-              </a>
+              </Link>
             )
           })}
         </nav>
@@ -126,15 +128,15 @@ export default function Header() {
           <ul className="flex flex-col">
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
-                <a
-                  href={`#${link.id}`}
+                <Link
+                  to={`/#${link.id}`}
                   onClick={() => setOpen(false)}
                   className={`block rounded-lg px-3 py-3 text-lg font-medium ${
                     active === link.id ? 'text-sovereign-light' : 'text-ink'
                   }`}
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

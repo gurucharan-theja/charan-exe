@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export default function useActiveSection(ids) {
+export default function useActiveSection(ids, pageKey) {
   const [active, setActive] = useState(ids[0])
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function useActiveSection(ids) {
     })
 
     return () => observer.disconnect()
-  }, [ids])
+  }, [ids, pageKey])
 
   return active
 }
