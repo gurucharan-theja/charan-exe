@@ -3,17 +3,18 @@ import { Menu, X } from 'lucide-react'
 import LiquidButton from './LiquidButton'
 import useActiveSection from '../hooks/useActiveSection'
 import { NAV_LINKS } from '../data/nav'
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
+import CvModal from './CvModal'
 // defined outside the component so the array is created only once
 const SECTION_IDS = NAV_LINKS.map((link) => link.id)
-const CV_PATH = '/Charan-CV.pdf'
 
-export default function Header() {
+
+export default function Header({ pathname, onRecruiterMode }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
-  const { pathname } = useLocation()
+  const [cvOpen, setCvOpen] = useState(false)
 const section = useActiveSection(SECTION_IDS, pathname)
 const active = pathname === '/' ? section : null
 
@@ -58,7 +59,8 @@ const active = pathname === '/' ? section : null
   }, [open])
 
   return (
-    <header
+    <>
+      <header
       className={`sticky top-0 z-50 border-b motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-300 focus-within:translate-y-0 ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
       } ${
@@ -99,12 +101,18 @@ const active = pathname === '/' ? section : null
         </nav>
 
         {/* zone 3: CV button (desktop) */}
-        <div className="hidden justify-self-end md:block">
-          <LiquidButton href={CV_PATH} download>
-            Download CV
-          </LiquidButton>
-        </div>
-
+      <div className="hidden items-center gap-3 justify-self-end lg:flex">
+  <button
+    type="button"
+    onClick={onRecruiterMode}
+    className="whitespace-nowrap text-sm font-medium text-muted hover:text-ink"
+  >
+    Recruiter Mode
+  </button>
+  <LiquidButton type="button" onClick={() => setCvOpen(true)} className="whitespace-nowrap">
+  Download CV
+</LiquidButton>
+</div>
         {/* menu button (mobile) */}
         <button
           type="button"
@@ -140,11 +148,26 @@ const active = pathname === '/' ? section : null
               </li>
             ))}
           </ul>
-          <LiquidButton href={CV_PATH} download className="mt-4 w-full">
-            Download CV
-          </LiquidButton>
+          <button
+  type="button"
+  onClick={onRecruiterMode}
+  className="block w-full rounded-lg px-3 py-3 text-left text-lg font-medium text-system-light"
+>
+  Recruiter Mode
+</button><LiquidButton
+  type="button"
+  onClick={() => {
+    setOpen(false)
+    setCvOpen(true)
+  }}
+  className="mt-4 w-full"
+>
+  Download CV
+</LiquidButton>
         </nav>
       )}
-    </header>
+      </header>
+      {cvOpen && <CvModal onClose={() => setCvOpen(false)} />}
+    </>
   )
 }

@@ -101,14 +101,17 @@ export default function Hero() {
               {photoFailed ? (
                 <div className="cover-glow system-grid relative grid size-full place-content-center p-6 text-center">
                   <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0" />
-                  <span className="relative font-display text-8xl font-extrabold tracking-tight text-sovereign-light/40 sm:text-9xl">
+                  <span
+                    className="relative font-display text-8xl font-extrabold tracking-tight text-transparent sm:text-9xl"
+                    style={{ WebkitTextStroke: '1px rgb(139 92 246 / 0.42)' }}
+                  >
                     C
                   </span>
-                  <span className="relative mt-2 font-mono text-xs uppercase tracking-widest text-system-light">
-                    AVATAR SLOT READY
+                  <span className="relative mt-3 font-mono text-xs uppercase tracking-[0.28em] text-system-light">
+                    Developer profile
                   </span>
-                  <span className="relative mt-1 font-mono text-[11px] text-muted">
-                    Add portrait.jpg to public/
+                  <span className="relative mt-2 font-mono text-[10px] uppercase tracking-widest text-muted">
+                    Java · Spring · React
                   </span>
                 </div>
               ) : (

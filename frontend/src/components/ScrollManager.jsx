@@ -1,9 +1,8 @@
 import { useEffect } from 'react'
-import { useLocation } from 'react-router'
 
 // scrolls to the #section in the URL, or to the top of a new page
-export default function ScrollManager() {
-  const { pathname, hash, key } = useLocation()
+export default function ScrollManager({ location }) {
+  const { pathname, hash, key } = location
 
   useEffect(() => {
     const el = hash && document.getElementById(hash.slice(1))

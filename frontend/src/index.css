@@ -347,3 +347,31 @@
     transparent 4px
   );
 }
+/* ---------- Gate transition ---------- */
+.gate-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(124 58 237 / 0.35), transparent 60%),
+    #06070b;
+  animation: gate 480ms ease-in-out forwards;
+}
+.gate-veil::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  background: #e0f2fe;
+  animation: horizon 480ms ease-in-out forwards;
+}
+@keyframes gate {
+  44% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes horizon {
+  from { transform: scaleX(0); }
+  44%, 100% { transform: scaleX(1); }
+}

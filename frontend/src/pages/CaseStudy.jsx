@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import projects from '../data/projects.json'
+import useTitle from '../hooks/useTitle'
 
 const PARTS = [
   ['problem', 'Problem'],
@@ -11,7 +12,7 @@ const PARTS = [
 export default function CaseStudy() {
   const { slug } = useParams()
   const project = projects.find((p) => p.slug === slug)
-
+  useTitle(project?.title)
   if (!project) {
     return <h1 className="container-page py-20 text-3xl">Project not found</h1>
   }

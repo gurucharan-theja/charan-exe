@@ -9,7 +9,7 @@ export const ABOUT = {
     school: 'Madanapalle Institute of Technology & Science (MITS)',
     degree: 'B.Tech, Computer Science Engineering',
     place: 'Madanapalle, Andhra Pradesh',
-    years: '20XX – 20XX', // fill in your real years
+    years: 'In progress',
     score: 'CGPA 8.33',
   },
   interests: [
