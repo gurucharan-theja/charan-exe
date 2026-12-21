@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import curated from '../data/projects.json'
+import fallback from '../data/projects.json'
+import { fetchProjects } from '../services/api'
 import { fetchRepos, mergeProjects } from '../services/github'
 
 const CACHE_KEY = 'charan-github-repos'
@@ -24,10 +25,21 @@ function writeCache(repos) {
 }
 
 export default function useGithubProjects() {
+  const [curated, setCurated] = useState(fallback)
   const [state, setState] = useState(() => {
     const cached = readCache()
     return cached ? { repos: cached, status: 'ready' } : { repos: [], status: 'loading' }
   })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchProjects(controller.signal)
+      .then(setCurated)
+      .catch(() => {
+        // backend off or unreachable: keep the local projects.json list
+      })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     if (readCache()) return
@@ -45,6 +57,6 @@ export default function useGithubProjects() {
     return () => controller.abort()
   }, [])
 
-  const projects = useMemo(() => mergeProjects(curated, state.repos), [state.repos])
+  const projects = useMemo(() => mergeProjects(curated, state.repos), [curated, state.repos])
   return { projects, status: state.status }
 }
