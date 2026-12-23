@@ -46,7 +46,8 @@ function Field({ name, label, error, children }) {
 export default function Contact() {
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(null) // null, 'saved' or 'email'
+  const [sending, setSending] = useState(false)
   const [copied, setCopied] = useState(false)
 
   function handleChange(e) {
@@ -55,7 +56,7 @@ export default function Contact() {
     if (errors[name]) setErrors((err) => ({ ...err, [name]: undefined }))
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const found = validate(values)
     setErrors(found)
@@ -66,8 +67,11 @@ export default function Contact() {
       return
     }
 
-    submitContact(values)
-    setSent(true)
+    setSending(true)
+    const result = await submitContact(values)
+    setSending(false)
+    setSent(result)
+    if (result === 'saved') setValues(EMPTY)
   }
 
   async function copyEmail() {
@@ -169,7 +173,9 @@ export default function Contact() {
                 <textarea rows={5} placeholder="Tell me about the role or project" {...fieldProps('message')} />
               </Field>
 
-              <LiquidButton type="submit">Send message</LiquidButton>
+              <LiquidButton type="submit" disabled={sending}>
+                {sending ? 'Sending…' : 'Send message'}
+              </LiquidButton>
 
               {sent && (
                 <p
@@ -177,8 +183,9 @@ export default function Contact() {
                   className="rounded-lg border border-system-light/40 bg-system/10 px-4 py-3 text-sm text-ink"
                 >
                   <span className="mr-2 font-mono text-xs text-system-light">[ READY ]</span>
-                  Your email app should open with the message ready to send. If nothing opens,
-                  copy my address from the left and send it from there.
+                  {sent === 'saved'
+                    ? 'Message sent. Thank you, I will reply as soon as I can.'
+                    : 'Your email app should open with the message ready to send. If nothing opens, copy my address from the left and send it from there.'}
                 </p>
               )}
             </form>

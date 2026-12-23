@@ -1,15 +1,17 @@
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
-import { TIMELINE } from '../data/timeline'
+import useExperience from '../hooks/useExperience'
 
 export default function Experience() {
+  const items = useExperience()
+
   return (
     <section id="experience" className="scroll-mt-16 border-t border-line">
       <div className="container-page py-20 lg:py-28">
         <SectionHeading code="04" label="Journey" title="Experience and education" />
 
         <ol className="relative mt-12 max-w-3xl space-y-8 border-l border-sovereign-light/30 pl-8">
-          {TIMELINE.map((item, i) => (
+          {items.map((item, i) => (
             <Reveal as="li" key={item.id} delay={Math.min(i, 4) * 80} className="relative">
               <span
                 aria-hidden="true"

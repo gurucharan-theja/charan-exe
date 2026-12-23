@@ -3,10 +3,12 @@ import SectionHeading from '../components/SectionHeading'
 import LiquidButton from '../components/LiquidButton'
 import TiltCard from '../components/TiltCard'
 import { SKILL_GROUPS } from '../data/skills'
+import useSkills from '../hooks/useSkills'
 
 export default function TechStack() {
+  const groups = useSkills()
   const [activeId, setActiveId] = useState(SKILL_GROUPS[0].id)
-  const group = SKILL_GROUPS.find((g) => g.id === activeId)
+  const group = groups.find((g) => g.id === activeId) ?? groups[0]
 
   return (
     <section id="stack" className="scroll-mt-16 border-t border-line">
@@ -14,7 +16,7 @@ export default function TechStack() {
         <SectionHeading code="02" label="Tech stack" title="What I build with" />
 
         <div role="group" aria-label="Skill categories" className="mt-8 flex flex-wrap gap-3">
-          {SKILL_GROUPS.map((g) => (
+          {groups.map((g) => (
             <LiquidButton
               key={g.id}
               type="button"
